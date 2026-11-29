@@ -37,7 +37,7 @@ class Heap
 
         bool reclassify(int id, PatientPriority newPriority);  // False se o paciente não estiver no heap
 
-        bool removeById(int id);  // False se o paciente não estiver no heap
+        bool removeById(int id, Patient &removed);  // False se o paciente não estiver no heap
 
         vector<Patient> listOrdered() const;  // Lista a fila de espera sem alterar o heap
 };

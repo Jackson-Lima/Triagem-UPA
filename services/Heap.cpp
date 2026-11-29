@@ -121,7 +121,7 @@ const Patient &Heap::peekTop() const
     return data[0];  // A raiz é o mais urgente
 }
 
-// Remove e retorna o paciente mais urgente.
+// Remove e retorna o paciente mais urgente
 Patient Heap::removeTop()
 {
     Patient top = data[0];        // Guarda a raiz, o paciente que vai sair
@@ -155,7 +155,7 @@ bool Heap::reclassify(int id, PatientPriority newPriority)
 }
 
 // Remove o paciente com o id dado, de qualquer posição do heap
-bool Heap::removeById(int id)
+bool Heap::removeById(int id, Patient &removed)
 {
     // Checa id negativo, id fora do vetor e id já removido (-1)
     if (id < 0 || id >= static_cast<int>(position.size()) || position[id] == -1){
@@ -164,6 +164,8 @@ bool Heap::removeById(int id)
 
     int index = position[id];          // Onde o paciente está agora
     int last = getSize() - 1;          // Último índice do vetor
+
+    removed = data[index];             // Copia o paciente antes de ele ser movido/removido
 
     swapAt(index, last);               // Leva o paciente para o fim
     data.pop_back();                   // Remove o paciente do vetor
