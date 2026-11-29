@@ -1,7 +1,7 @@
-// Impede que o mesmo arquivo .hpp seja incluído mais de uma vez durante a compilação.
-#pragma once
+#ifndef PATIENT_PRIORITY_HPP
+#define PATIENT_PRIORITY_HPP
 
-// Classificação de risco
+// Classificação de risco 
 enum class PatientPriority
 {
     RED = 1,     // Emergência: atendimento imediato (0 min)
@@ -10,3 +10,11 @@ enum class PatientPriority
     GREEN = 4,   // Pouco urgente: 120 min
     BLUE = 5     // Não urgente: 240 min
 };
+
+// Tempo máximo de espera, em minutos, para a classe de risco
+int maxWaitMinutes(PatientPriority priority);
+
+// Classe imediatamente mais grave (RED já é a mais grave)
+PatientPriority promote(PatientPriority priority);
+
+#endif

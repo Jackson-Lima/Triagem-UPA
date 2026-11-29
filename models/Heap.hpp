@@ -17,7 +17,7 @@ class Heap
         int leftChild(int i) const;
         int rightChild(int i) const;
         
-        void swap(int i, int j);  // Troca dois elementos do vetor
+        void swapAt(int i, int j);  // Troca dois elementos do vetor
         void siftUp(int i);     // Sobe o elemento na posição i até a posição correta
         void siftDown(int i);   // Desce o elemento da posição i enquanto um dos filhos precede ele
 

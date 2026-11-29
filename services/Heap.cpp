@@ -31,29 +31,8 @@ int Heap::rightChild(int i) const
     return 2 * i + 2;
 }
 
-// Inserção
-void Heap::insert(const Patient &p)
-{
-    // Garante que position tem espaço para o id do paciente (-1 = ainda fora do heap)
-    if (p.getId() >= static_cast<int>(position.size())){
-        position.resize(p.getId() + 1, -1);     // Adiciona +1 espaço e coloca o -1 nele, informando que está fora
-    }
-
-    // Coloca o paciente no fim do vetor (última posição da árvore)
-    data.push_back(p);
-
-    // Descobre em qual posição ele ficou
-    int novaPosicao = static_cast<int>(data.size()) - 1;  // size() devolve size_t (sem sinal), então converte para int
-
-    // Registra a posição de entrada, antes do siftUp (que pode mudar ela depois, no swap)
-    position[p.getId()] = novaPosicao;
-
-    // Sobe o paciente enquanto ele preceder o pai
-    siftUp(novaPosicao);
-}
-
 // Troca os elementos das posições i e j.
-void Heap::swap(int i, int j)
+void Heap::swapAt(int i, int j)
 {
     Patient temp = data[i];
     data[i] = data[j];
@@ -75,7 +54,7 @@ void Heap::siftUp(int i)
         if (!data[i].precedes(data[p])){
             break;
         } else {
-            swap(i, p);
+            swapAt(i, p);
             i = p;  // Continua a partir da nova posição
         }
     }
@@ -108,11 +87,32 @@ void Heap::siftDown(int i)
         }
 
         // O filho vencedor (que está na posição best) sobe para i, e o que estava em i desce para best, na árvore (vetor)
-        swap(i, best);  
+        swapAt(i, best);  
 
         // Passa para "i" a posição do best (onde o elemento que desceu foi parar). A próxima volta compara os filhos dele
         i = best;
     }
+}
+
+// Inserção
+void Heap::insert(const Patient &p)
+{
+    // Garante que position tem espaço para o id do paciente (-1 = ainda fora do heap)
+    if (p.getId() >= static_cast<int>(position.size())){
+        position.resize(p.getId() + 1, -1);     // Adiciona +1 espaço e coloca o -1 nele, informando que está fora
+    }
+
+    // Coloca o paciente no fim do vetor (última posição da árvore)
+    data.push_back(p);
+
+    // Descobre em qual posição ele ficou
+    int novaPosicao = static_cast<int>(data.size()) - 1;  // Size() retorna size_t (sem sinal), então converte para int
+
+    // Registra a posição de entrada, antes do siftUp (que pode mudar ela depois, no swapAt)
+    position[p.getId()] = novaPosicao;
+
+    // Sobe o paciente enquanto ele preceder o pai
+    siftUp(novaPosicao);
 }
 
 // Consulta a raiz
@@ -121,12 +121,12 @@ const Patient &Heap::peekTop() const
     return data[0];  // A raiz é o mais urgente
 }
 
-// Remove e devolve o paciente mais urgente.
+// Remove e retorna o paciente mais urgente.
 Patient Heap::removeTop()
 {
     Patient top = data[0];        // Guarda a raiz, o paciente que vai sair
 
-    swap(0, getSize() - 1);       // Troca: leva a raiz (que vai sair) para o fim e o último para o topo
+    swapAt(0, getSize() - 1);     // Troca: leva a raiz (que vai sair) para o fim e o último para o topo
     data.pop_back();              // Remove o último (que agora é a raiz antiga)
     position[top.getId()] = -1;   // O paciente saiu do heap
 
@@ -134,7 +134,7 @@ Patient Heap::removeTop()
         siftDown(0);              // Desce o novo topo (que antes era o ultimo) para a posição correta
     }
 
-    return top;                   // Devolve o paciente removido
+    return top;                   // Retorna o paciente removido
 }
 
 // Altera a prioridade de um paciente pelo id e reorganiza o heap
@@ -165,7 +165,7 @@ bool Heap::removeById(int id)
     int index = position[id];          // Onde o paciente está agora
     int last = getSize() - 1;          // Último índice do vetor
 
-    swap(index, last);                 // Leva o paciente para o fim
+    swapAt(index, last);               // Leva o paciente para o fim
     data.pop_back();                   // Remove o paciente do vetor
     position[id] = -1;                 // Paciente saiu do heap
 
@@ -183,10 +183,11 @@ bool Heap::removeById(int id)
 vector<Patient> Heap::listOrdered() const
 {
     Heap copy = *this;   // Cópia completa (data e position), para poder remover sem afetar o original
+    
     vector<Patient> ordered;
 
     while (!copy.isEmpty()){
-        ordered.push_back(copy.removeTop());  // O removeTop devolve sempre o mais urgente restante
+        ordered.push_back(copy.removeTop());  // O removeTop retorna sempre o mais urgente restante
     }
     
     return ordered;
