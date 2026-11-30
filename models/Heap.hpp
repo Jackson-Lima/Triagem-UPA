@@ -40,6 +40,9 @@ class Heap
         bool removeById(int id, Patient &removed);  // False se o paciente não estiver no heap
 
         vector<Patient> listOrdered() const;  // Lista a fila de espera sem alterar o heap
+
+        // Consulta um paciente pelo id sem removê-lo. False se não estiver no heap
+        bool findById(int id, Patient &found) const;
 };
 
 #endif

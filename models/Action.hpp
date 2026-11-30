@@ -2,7 +2,7 @@
 #define ACTION_HPP
 
 #include "Patient.hpp"
-#include "PatientPriority.hpp"
+#include "../enums/PatientPriority.hpp" 
 
 // Tipo de operação que pode ser desfeita
 enum class ActionType

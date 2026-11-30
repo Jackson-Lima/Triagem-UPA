@@ -2,6 +2,7 @@
 #define LINKED_LIST_HPP
 
 #include <functional>
+#include <vector>
 using namespace std;
 
 // Nó da lista duplamente encadeada: guarda um valor e os ponteiros para os vizinhos
@@ -40,6 +41,8 @@ class LinkedList
         void insertLast(const T &value);                  // Insere no fim
         T removeFirst();                                  // Remove o primeiro elemento
         bool removeIf(const function<bool(const T &)> &criterion, T &removed);  // Remove o primeiro elemento que satisfaz o critério
+
+        vector<T> toVector() const;   // Cópia dos valores do início ao fim, sem alterar a lista
 };
 
 // Construtor: lista vazia, sem nós
@@ -232,6 +235,22 @@ bool LinkedList<T>::removeIf(const std::function<bool(const T &)> &criterion, T 
     }
 
     return false;   // Percorreu tudo e nenhum elemento satisfez o critério
+}
+
+// Devolve uma cópia dos valores, do primeiro ao último, sem alterar a lista
+template <typename T>
+vector<T> LinkedList<T>::toVector() const
+{
+    vector<T> result;                  // Vetor que vai receber as cópias
+    Node<T> *current = head;           // Começa pelo primeiro nó
+
+    while (current != nullptr)
+    {
+        result.push_back(current->data);   // Copia o valor do nó atual para o vetor
+        current = current->next;           // Avança para o próximo nó
+    }
+
+    return result;                     // Retorna o vetor pronto
 }
 
 #endif

@@ -194,3 +194,14 @@ vector<Patient> Heap::listOrdered() const
     
     return ordered;
 }
+
+// Consulta um paciente pelo id sem removê-lo
+bool Heap::findById(int id, Patient &found) const
+{
+    if (id < 0 || id >= static_cast<int>(position.size()) || position[id] == -1){
+        return false;
+    }
+
+    found = data[position[id]];   // Copia o paciente que está nessa posição
+    return true;
+}
