@@ -27,5 +27,5 @@ PatientPriority promote(PatientPriority priority)
     }
 
     // Converte para int e depois de volta para priority
-    return static_cast<PatientPriority>(static_cast<int>(priority) - 1); 
+    return (PatientPriority)((int)priority - 1);
 }

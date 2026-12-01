@@ -18,6 +18,7 @@ struct Action
     ActionType type;                 // o que foi feito
     Patient patient;                 // paciente afetado (completo, para poder devolvê-lo)
     PatientPriority previousPriority; // prioridade anterior, usada só em RECLASSIFY
+    int previousClassStart;             // início da classe anterior, usado só em RECLASSIFY
 };
 
 #endif

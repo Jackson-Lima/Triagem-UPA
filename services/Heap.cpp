@@ -10,7 +10,7 @@ bool Heap::isEmpty() const
 // Tamanho do vetor
 int Heap::getSize() const
 {
-    return static_cast<int>(data.size()); // Converte o retorno size_t (int sem sinal) em int
+    return (int)data.size(); // Converte o retorno size_t (int sem sinal) em int
 }
 
 // Índice do pai. Não chamar com i = 0 pois a raiz não tem pai
@@ -98,7 +98,7 @@ void Heap::siftDown(int i)
 void Heap::insert(const Patient &p)
 {
     // Garante que position tem espaço para o id do paciente (-1 = ainda fora do heap)
-    if (p.getId() >= static_cast<int>(position.size())){
+    if (p.getId() >= (int)position.size()){
         position.resize(p.getId() + 1, -1);     // Adiciona +1 espaço e coloca o -1 nele, informando que está fora
     }
 
@@ -106,7 +106,7 @@ void Heap::insert(const Patient &p)
     data.push_back(p);
 
     // Descobre em qual posição ele ficou
-    int novaPosicao = static_cast<int>(data.size()) - 1;  // Size() retorna size_t (sem sinal), então converte para int
+    int novaPosicao = (int)(data.size()) - 1;  // Size() retorna size_t (sem sinal), então converte para int
 
     // Registra a posição de entrada, antes do siftUp (que pode mudar ela depois, no swapAt)
     position[p.getId()] = novaPosicao;
@@ -138,15 +138,15 @@ Patient Heap::removeTop()
 }
 
 // Altera a prioridade de um paciente pelo id e reorganiza o heap
-bool Heap::reclassify(int id, PatientPriority newPriority)
+bool Heap::reclassify(int id, PatientPriority newPriority, int classStart)
 {
     // Checa se o id existe na árvore e se o paciente está no heap (-1 = fora)
-    if (id < 0 || id >= static_cast<int>(position.size()) || position[id] == -1){
+    if (id < 0 || id >= (int)position.size() || position[id] == -1){
         return false;
     }
 
     int index = position[id];         // Onde o paciente está agora
-    data[index].setPriority(newPriority);
+    data[index].setPriority(newPriority, classStart);
 
     siftUp(index);                    // Se ficou mais urgente, sobe
     siftDown(position[id]);           // Se ficou menos urgente, desce (usa a posição atual pois siftUp pode ter mudado ela)
@@ -158,7 +158,7 @@ bool Heap::reclassify(int id, PatientPriority newPriority)
 bool Heap::removeById(int id, Patient &removed)
 {
     // Checa id negativo, id fora do vetor e id já removido (-1)
-    if (id < 0 || id >= static_cast<int>(position.size()) || position[id] == -1){
+    if (id < 0 || id >= (int)(position.size()) || position[id] == -1){
         return false;
     }
 
@@ -198,7 +198,7 @@ vector<Patient> Heap::listOrdered() const
 // Consulta um paciente pelo id sem removê-lo
 bool Heap::findById(int id, Patient &found) const
 {
-    if (id < 0 || id >= static_cast<int>(position.size()) || position[id] == -1){
+    if (id < 0 || id >= (int)(position.size()) || position[id] == -1){
         return false;
     }
 

@@ -8,6 +8,7 @@ Patient::Patient(int id, const string &name, int age, const string &complaint, P
     this->complaint = complaint;
     this->priority = priority;
     this->arrival = arrival;
+    this->priorityStart = arrival;
 }
 
 int Patient::getId() const
@@ -40,21 +41,28 @@ int Patient::getArrival() const
     return arrival;
 }
 
-void Patient::setPriority(PatientPriority newPriority)
+int Patient::getPriorityStart() const
 {
-    priority = newPriority;
+    return priorityStart;
 }
 
-// Retorna true se este paciente deve ser atendido antes de "other"
+// Muda a classe e zera o relógio da classe. A chegada não muda: ela continua valendo para o tempo total.
+void Patient::setPriority(PatientPriority newPriority, int classStart)
+{
+    priority = newPriority;
+    priorityStart = classStart;
+}
+
+// Regra de precedência: prioridade, depois chegada, depois id
 bool Patient::precedes(const Patient &other) const
 {
-    if (priority != other.priority){              // Verifica prioridade
+    if (priority != other.priority){
         return priority < other.priority;
     }
-    else if (arrival != other.arrival){           // Mesma prioridade: quem chegou antes
+    else if (arrival != other.arrival){
         return arrival < other.arrival;
     }
-    else{                                         // Empate total: menor id
+    else{
         return id < other.id;
     }
 }

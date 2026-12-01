@@ -25,10 +25,10 @@ void Triage::registerArrival(const string &name, int age, const string &complain
     heap.insert(p);
 
     // Empilha a chegada para poder desfazer: o paciente é o que foi registrado
-    Action action{ActionType::REGISTER_ARRIVAL, p, priority};
+    Action action{ActionType::REGISTER_ARRIVAL, p, priority, p.getPriorityStart()};
     undoStack.push(action);
 
-    nextId++;                                                  // A próxima senha é a seguinte
+    nextId++;  // A próxima senha é a seguinte
 }
 
 // Consulta o próximo paciente sem remover da fila de espera
@@ -68,11 +68,11 @@ bool Triage::reclassify(int id, PatientPriority newPriority)
     }
 
     PatientPriority previous = current.getPriority();   // Guarda a prioridade antes da mudança
+    int previousStart = current.getPriorityStart();
+    heap.reclassify(id, newPriority, clock);            // A nova classe começa agora
 
-    heap.reclassify(id, newPriority);
-
-    // Empilha a operação para poder desfazer: o tipo, o paciente e a prioridade anterior
-    Action action{ActionType::RECLASSIFY, current, previous};
+    // Empilha a operação para poder desfazer: o tipo, o paciente, a prioridade anterior e o inicio da nova prioridade
+    Action action{ActionType::RECLASSIFY, current, previous, previousStart};
     undoStack.push(action);
 
     return true;
@@ -91,7 +91,7 @@ bool Triage::undoLast()
     {
         case ActionType::RECLASSIFY:
             // Volta a prioridade que o paciente tinha antes da mudança
-            heap.reclassify(action.patient.getId(), action.previousPriority);
+            heap.reclassify(action.patient.getId(), action.previousPriority, action.previousClassStart);
             break;
 
         case ActionType::REGISTER_ARRIVAL:
@@ -141,7 +141,7 @@ bool Triage::registerWithdrawal(int id)
     withdrawals.insertLast(removed);   // Guarda na lista de desistências
 
     // Empilha a desistência para poder desfazer: o paciente é o que saiu da fila
-    Action action{ActionType::WITHDRAWAL, removed, removed.getPriority()};
+    Action action{ActionType::WITHDRAWAL, removed, removed.getPriority(), removed.getPriorityStart()};
     undoStack.push(action);
 
     return true;
@@ -153,33 +153,46 @@ vector<Patient> Triage::listWaiting() const
     return heap.listOrdered();   // o heap já faz a cópia internamente
 }
 
-// Avança o relógio e promove em um nível quem excedeu o tempo máximo de espera da sua classe
-void Triage::advanceClock(int minutes)
+// Avança o relógio e promove, em cascata, quem excedeu o tempo da classe atual
+vector<Patient> Triage::advanceClock(int minutes)
 {
-    clock += minutes;  // Avança o tempo da simulação
+    clock += minutes;
 
-    // Pega uma cópia da fila de espera para poder reclassificar pacientes sem mexer na fila de espera
-    vector<Patient> waiting = listWaiting();
+    vector<Patient> promoted;
+    vector<Patient> waiting = listWaiting();   // cópia: o heap pode mudar sem afetar o laço
 
-    // Percorre cada paciente da cópia, um por vez
-    for (int i = 0; i < static_cast<int>(waiting.size()); i++)
+    for (const Patient &original : waiting)
     {
-        Patient p = waiting[i];  // Pega o paciente da posição i da cópia
+        PatientPriority priority = original.getPriority();
+        int classStart = original.getPriorityStart();
+        bool changed = false;
 
-        int waited = clock - p.getArrival(); //Calcula quanto tempo o paciente já esperou
+        // Enquanto a espera na classe atual passar do limite, sobe um nível.
+        // A nova classe começa no minuto em que o limite foi estourado.
+        while (priority != PatientPriority::RED && clock - classStart > maxWaitMinutes(priority))
+        {
+            classStart += maxWaitMinutes(priority);
+            priority = promote(priority);
+            changed = true;
+        }
 
-        int limit = maxWaitMinutes(p.getPriority());  // Descobre o tempo máximo permitido para a classe atual dele
+        if (changed)
+        {
+            heap.reclassify(original.getId(), priority, classStart);   // uma única atualização no heap
 
-        bool exceeded = waited > limit;  // Verifica se ele passou do limite
-
-        bool canPromote = p.getPriority() != PatientPriority::RED;  // Verifica se ainda há um nível mais grave para subir
-
-        // Se passou do limite e pode subir, promove um nível
-        if (exceeded && canPromote){
-            PatientPriority newPriority = promote(p.getPriority());   // Classe um nível mais grave
-            heap.reclassify(p.getId(), newPriority);                  // Atualiza no heap, sem registrar no desfazer
+            Patient updated(0, "", 0, "", PatientPriority::BLUE, 0);
+            heap.findById(original.getId(), updated);                  // lê o estado final
+            promoted.push_back(updated);
         }
     }
+
+    return promoted;
+}
+
+// Consulta um paciente em espera pelo id, sem alterar a fila
+bool Triage::findWaiting(int id, Patient &found) const
+{
+    return heap.findById(id, found);   // Repassa a consulta ao heap desta Triage
 }
 
 // Mostra o relatório final: totais, médias por classe, maior espera e lista de atendidos
@@ -190,9 +203,9 @@ void Triage::showReport() const
 
     // Totais
     int registered = nextId - 1;                 // Senhas geradas = pacientes registrados
-    int attendedCount = static_cast<int>(served.size());
+    int attendedCount = (int)(served.size());
     int withdrawn = withdrawals.getSize();
-    int waiting = static_cast<int>(listWaiting().size());
+    int waiting = (int)(listWaiting().size());
 
     cout << "===== RELATORIO DO PLANTAO =====" << endl;
     cout << "Registrados: " << registered << endl;
@@ -210,7 +223,7 @@ void Triage::showReport() const
     for (int i = 0; i < attendedCount; i++)
     {
         const Attendance &a = served[i];  // Served[i] pega o atendido da posição i
-        int classIndex = static_cast<int>(a.patient.getPriority()) - 1;   // RED=1 vira índice 0
+        int classIndex = (int)(a.patient.getPriority()) - 1;   // RED=1 vira índice 0
 
         sum[classIndex] += a.waitMinutes;  // Sum acumula a espera e count conta mais um naquela classe
         count[classIndex]++;
@@ -250,11 +263,17 @@ void Triage::showReport() const
 
     // Lista de atendidos, na ordem de chamada
     cout << "\nAtendidos, na ordem de chamada:" << endl;
-    for (int i = 0; i < attendedCount; i++)
-    {
-        cout << "  " << (i + 1) << ". id " << served[i].patient.getId()
-             << " - " << served[i].patient.getName()
-             << " (espera " << served[i].waitMinutes << " min)" << endl;
+
+    if(attendedCount == 0){
+        cout << "nenhum atendido ainda" << endl;
+    }
+    else{
+        for (int i = 0; i < attendedCount; i++)
+        {
+            cout << "  " << (i + 1) << ". id " << served[i].patient.getId()
+                << " - " << served[i].patient.getName()
+                << " (espera " << served[i].waitMinutes << " min)" << endl;
+        }
     }
 
     cout << "===============================" << endl;

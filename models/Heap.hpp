@@ -35,7 +35,7 @@ class Heap
 
         Patient removeTop();  // Remove o paciente mais urgente
 
-        bool reclassify(int id, PatientPriority newPriority);  // False se o paciente não estiver no heap
+        bool reclassify(int id, PatientPriority newPriority, int classStart);  // False se o paciente não estiver no heap
 
         bool removeById(int id, Patient &removed);  // False se o paciente não estiver no heap
 

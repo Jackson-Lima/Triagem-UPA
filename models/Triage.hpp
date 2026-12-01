@@ -52,11 +52,14 @@ class Triage
         // Lista a fila de espera na ordem de atendimento, sem alterar o heap
         vector<Patient> listWaiting() const;
 
-        // Avança o relógio e promove em um nível quem excedeu o tempo máximo da sua classe
-        void advanceClock(int minutes);
+        // Avança o relógio e promove, em cascata, quem excedeu o tempo da classe atual
+        vector<Patient> advanceClock(int minutes);
+
+        // Consulta um paciente em espera pelo id, sem alterar a fila. False se não estiver na fila
+        bool findWaiting(int id, Patient &found) const;
 
         // Relatório final da simulação
-        void showReport() const;
+        void showReport() const;        
 };
 
 #endif
