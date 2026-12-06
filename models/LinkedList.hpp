@@ -5,47 +5,45 @@
 #include <vector>
 using namespace std;
 
-// Nó da lista duplamente encadeada: guarda um valor e os ponteiros para os vizinhos
 // template <typename T>: diz ao compilador que a struct/class abaixo usa um tipo genérico chamado "T"
-// Quando o código usa LinkedList<Patient>, o compilador gera uma versão concreta com "T" trocado por "Patient"
-// Assim não é necessário escrever uma lista separada para cada tipo
 template <typename T>
-struct Node
+struct Node     // Nó da lista duplamente encadeada: guarda um valor e os ponteiros para os vizinhos
 {
-    T data;
+    T data;     // Guarda o valor
     Node<T> *previous;
     Node<T> *next;
 
-    explicit Node(const T &value) : data(value), previous(nullptr), next(nullptr) {}
+    // Cria um nó com o valor dado, sem vizinhos
+    Node(const T &value) : data(value), previous(nullptr), next(nullptr) {}
 };
 
-// Lista duplamente encadeada genérica. Usada para as desistências e como base da Queue
+// Lista duplamente encadeada genérica. Usada para as desistências e como base da Queue e da Stack
 template <typename T>
 class LinkedList
 {
     private:
-        Node<T> *head;   // Primeiro nó
-        Node<T> *tail;   // Último nó
-        int size;        // Quantidade de elementos
+        Node<T> *head;
+        Node<T> *tail;
+        int size;
 
     public:
         LinkedList();
         int getSize() const;
         bool isEmpty() const;
 
-        LinkedList(const LinkedList &other);              // Construtor de cópia
-        LinkedList &operator=(const LinkedList &other);   // Libera os nós atuais e copia os valores de other, sem compartilhar nós
-        ~LinkedList();                                    // Destrutor
+        LinkedList(const LinkedList &other);    // Construtor de cópia
+        ~LinkedList();                          // Destrutor
 
-        void insertFirst(const T &value);                 // Insere no início
-        void insertLast(const T &value);                  // Insere no fim
-        T removeFirst();                                  // Remove o primeiro elemento
-        bool removeIf(const function<bool(const T &)> &criterion, T &removed);  // Remove o primeiro elemento que satisfaz o critério
+        void insertBegin(const T &value);                 
+        void insertEnd(const T &value);
 
-        vector<T> toVector() const;   // Cópia dos valores do início ao fim, sem alterar a lista
+        T removeBegin();                                  
+        bool removeFromListById(int id);   // Remove o primeiro elemento com esse id
+
+        vector<T> toVector() const;   // Cópia dos valores do início ao fim sem alterar a lista
 };
 
-// Construtor: lista vazia, sem nós
+// Construtor
 template <typename T>
 LinkedList<T>::LinkedList(){
     head = nullptr; 
@@ -60,34 +58,14 @@ int LinkedList<T>::getSize() const
     return size;
 }
 
-// True se a lista não tem nenhum elemento
 template <typename T>
 bool LinkedList<T>::isEmpty() const
 {
-    return head == nullptr;
+    return head == nullptr;     // Retorna true se a lista não tem nenhum elemento
 }
 
-// Insere um valor no fim da lista
 template <typename T>
-void LinkedList<T>::insertLast(const T &value)
-{
-    Node<T> *newNode = new Node<T>(value);   // Cria o nó com o valor
-
-    if (isEmpty()){
-        head = tail = newNode;               // Único elemento: é início e fim ao mesmo tempo
-    }
-    else{
-        newNode->previous = tail;            // O novo nó aponta para o antigo último
-        tail->next = newNode;                // O antigo último aponta para o novo
-        tail = newNode;                      // O novo passa a ser o último
-    }
-
-    size++;
-}
-
-// Insere um valor no início da lista
-template <typename T>
-void LinkedList<T>::insertFirst(const T &value)
+void LinkedList<T>::insertBegin(const T &value)
 {
     Node<T> *newNode = new Node<T>(value);   // Cria o nó com o valor
 
@@ -103,9 +81,26 @@ void LinkedList<T>::insertFirst(const T &value)
     size++;
 }
 
-// Remove o primeiro elemento e retorna o valor (a lista não pode estar vazia)
 template <typename T>
-T LinkedList<T>::removeFirst()
+void LinkedList<T>::insertEnd(const T &value)
+{
+    Node<T> *newNode = new Node<T>(value);   // Cria o nó com o valor
+
+    if (isEmpty()){
+        head = tail = newNode;               // Único elemento: é início e fim ao mesmo tempo
+    }
+    else{
+        newNode->previous = tail;            // O novo nó aponta para o antigo último
+        tail->next = newNode;                // O antigo último aponta para o novo
+        tail = newNode;                      // O novo passa a ser o último
+    }
+
+    size++;
+}
+
+// Remove o primeiro elemento e retorna o valor
+template <typename T>
+T LinkedList<T>::removeBegin()
 {
     Node<T> *old = head;          // Guarda o nó que vai sair
     T value = old->data;          // Copia o valor antes de liberar o nó
@@ -131,7 +126,7 @@ LinkedList<T>::~LinkedList()
     Node<T> *current = head;      // Começa pelo head
 
     while (current != nullptr){
-        Node<T> *next = current->next;  // Guarda o próximo ANTES de deletar o atual
+        Node<T> *next = current->next;  // Guarda o próximo antes de deletar o atual
         delete current;                 // Libera o nó atual
         current = next;                 // Avança para o próximo
     }
@@ -148,60 +143,25 @@ LinkedList<T>::LinkedList(const LinkedList &other)
     tail = nullptr;
     size = 0;
 
-    Node<T> *current = other.head;     // começa pelo primeiro nó da lista original
+    Node<T> *current = other.head;     // Começa pelo primeiro nó da lista original
 
     while (current != nullptr)
     {
-        insertLast(current->data);     // cria um nó novo com uma cópia do valor
-        current = current->next;       // avança na lista original
+        insertEnd(current->data);      // Cria um nó novo com uma cópia do valor
+        current = current->next;       // Avança na lista original
     }
 }
 
-// Operador de atribuição: substitui o conteúdo desta lista por uma cópia dos valores de "other"
+// Remove o primeiro elemento cujo id é o informado. Exige que T tenha o método getId()
 template <typename T>
-LinkedList<T> &LinkedList<T>::operator=(const LinkedList &other)
-{
-    // Evita copiar a lista para ela mesma (lista = lista)
-    if (this == &other)
-    {
-        return *this;
-    }
-
-    // Libera os nós que essa lista já tinha
-    Node<T> *current = head;
-    while (current != nullptr){
-        Node<T> *next = current->next;   // Guarda o próximo antes de deletar o atual
-        delete current;
-        current = next;
-    }
-
-    head = tail = nullptr;
-    size = 0;
-
-    // Copia os valores de "other", na mesma ordem
-    Node<T> *source = other.head;
-    while (source != nullptr){
-        insertLast(source->data);
-        source = source->next;
-    }
-
-    return *this;   // Retorna a própria lista
-}
-
-// Remove o primeiro elemento que satisfaz o critério. O valor removido sai pelo parâmetro "removed"
-// Devolve false se nenhum elemento satisfizer o critério
-template <typename T>
-bool LinkedList<T>::removeIf(const std::function<bool(const T &)> &criterion, T &removed)
-
+bool LinkedList<T>::removeFromListById(int id)
 {
     Node<T> *current = head;
 
     while (current != nullptr)
     {
-        if (criterion(current->data))
+        if (current->data.getId() == id)   // Este nó tem o id que está sendo procurado? Se sim, remove
         {
-            removed = current->data;       // copia o valor antes de liberar o nó
-
             // Caso 1: é o único elemento
             if (current == head && current == tail)
             {
@@ -231,10 +191,10 @@ bool LinkedList<T>::removeIf(const std::function<bool(const T &)> &criterion, T 
             return true;
         }
 
-        current = current->next;   // Não satisfez: segue para o próximo
+        current = current->next;   // Não é este: segue para o próximo
     }
 
-    return false;   // Percorreu tudo e nenhum elemento satisfez o critério
+    return false;   // Nenhum elemento com esse id
 }
 
 // Devolve uma cópia dos valores, do primeiro ao último, sem alterar a lista
@@ -250,7 +210,7 @@ vector<T> LinkedList<T>::toVector() const
         current = current->next;           // Avança para o próximo nó
     }
 
-    return result;                     // Retorna o vetor pronto
+    return result;                         // Retorna o vetor pronto
 }
 
 #endif

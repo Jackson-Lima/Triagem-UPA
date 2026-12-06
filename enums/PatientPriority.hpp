@@ -1,7 +1,6 @@
 #ifndef PATIENT_PRIORITY_HPP
 #define PATIENT_PRIORITY_HPP
 
-// Classificação de risco 
 enum class PatientPriority
 {
     RED = 1,     // Emergência: atendimento imediato (0 min)
@@ -11,10 +10,10 @@ enum class PatientPriority
     BLUE = 5     // Não urgente: 240 min
 };
 
-// Tempo máximo de espera, em minutos, para a classe de risco
+// Tempo máximo de espera para a prioridade de risco
 int maxWaitMinutes(PatientPriority priority);
 
-// Classe imediatamente mais grave (RED já é a mais grave)
+// Retorna a prioridade 1 nível mais grave (RED já é a mais grave)
 PatientPriority promote(PatientPriority priority);
 
 #endif

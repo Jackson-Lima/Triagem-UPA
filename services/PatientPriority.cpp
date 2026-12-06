@@ -15,11 +15,11 @@ int maxWaitMinutes(PatientPriority priority)
         case PatientPriority::BLUE:   
             return 240;
         default:
-            return -1;  // classe inválida: não deveria acontecer, pois o enum tem só os 5 valores acima
+            return -1;  // Nunca alcançado, só existe para o compilador não reclamar
     }
 }
 
-// Retorna a classe um nível mais grave
+// Retorna a prioridade um nível mais grave
 PatientPriority promote(PatientPriority priority)
 {
     if (priority == PatientPriority::RED){

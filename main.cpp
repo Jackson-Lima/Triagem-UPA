@@ -1,12 +1,11 @@
 #include <iostream>
 #include <vector>
 #include <string>
-#include <limits>
 #include "models/Triage.hpp"
 
 using namespace std;
 
-// Leitura e exibição
+// Configurações
 int readInt(const string &prompt);
 bool hasContent(const string &text);
 string readNonEmptyText(const string &prompt);
@@ -98,16 +97,16 @@ void showMenu(const Triage &t)
     cout << "0 - Sair" << endl;
 }
 
-// Lê um inteiro do teclado. Repete enquanto a entrada não for um número.
+// Lê um inteiro do teclado e repete enquanto a entrada não for um número
 int readInt(const string &prompt)
 {
     int value;
-    cout << prompt;
+    cout << prompt; // Imprime a pergunta na tela, ex.: "Idade: "
     while (!(cin >> value))
     {
         cout << "\nEntrada invalida. Digite um numero: ";
         cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cin.ignore(1000, '\n');
     }
     return value;
 }
@@ -118,13 +117,13 @@ bool hasContent(const string &text)
     return text.find_first_not_of(" \t\r\n") != string::npos;
 }
 
-// Pergunta até o usuário digitar um texto com conteúdo (aceita espaços no meio)
+// Pergunta até o usuário digitar um texto com conteúdo
 string readNonEmptyText(const string &prompt)
 {
     string text;
 
-    cout << prompt;
-    getline(cin, text);
+    cout << prompt; // Imprime a pergunta na tela, ex.: "Nome: "
+    getline(cin, text); // Lê a linha inteira (com espaços) até o Enter, e guarda em text
 
     while (!hasContent(text))
     {
@@ -141,7 +140,7 @@ void registerArrivalMenu(Triage &t)
     cout << "\n-------- Cadastro de chegada --------" << endl;
 
     // Consome o '\n' que o readInt deixou no buffer
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin.ignore(1000, '\n');
 
     string name = readNonEmptyText("Nome: ");
 
@@ -153,7 +152,7 @@ void registerArrivalMenu(Triage &t)
     }
 
     // Consome o '\n' que o readInt deixou no buffer
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin.ignore(1000, '\n');
 
     string complaint = readNonEmptyText("Queixa principal: ");
 
@@ -238,17 +237,24 @@ void reclassifyMenu(Triage &t)
     cout << "Queixa: " << found.getComplaint() << endl;
     cout << "Prioridade atual: " << (int)found.getPriority() << endl;
 
-    int priorityOption = readInt("\nPrioridades:\n1- Vermelho (Emergência)\n2- Laranja (Muito urgente)\n3- Amarelo (Urgente)\n4- Verde (Pouco urgente)\n5- Azul (Não urgente)\n\nNova prioridade: ");
-    while (priorityOption < 1 || priorityOption > 5)
+    int newPriority = readInt("\nPrioridades:\n1- Vermelho (Emergência)\n2- Laranja (Muito urgente)\n3- Amarelo (Urgente)\n4- Verde (Pouco urgente)\n5- Azul (Não urgente)\n\nNova prioridade: ");
+    while (newPriority < 1 || newPriority > 5)
     {
         cout << "\nA prioridade deve estar entre 1 e 5.\n" << endl;
-        priorityOption = readInt("Nova prioridade: ");
+        newPriority = readInt("Nova prioridade: ");
     }
 
-    t.reclassify(id, (PatientPriority)priorityOption);
+    // Se a nova classe for a mesma, não reclassifica (não zera o início da classe)
+    if ((int)found.getPriority() == newPriority)
+    {
+        cout << "\n-------- O paciente ja esta nessa prioridade --------" << endl;
+        return;
+    }
+
+    t.reclassify(id, (PatientPriority)newPriority);
     cout << "\n-------- Prioridade alterada com sucesso --------" << endl;
 
-    // Consulta de novo para mostrar a prioridade já atualizada
+    // Found tem a prioridade antiga (é uma cópia de antes da mudança), então consulta de novo para pegar a nova
     t.findWaiting(id, found);
 
     // Mostra os dados do paciente após a mudança de prioridade
@@ -272,6 +278,8 @@ void withdrawalMenu(Triage &t)
 
     int id = readInt("ID do paciente: ");
 
+    cin.ignore(1000, '\n');   // Consome o Enter deixado pelo readInt
+
     // Confere se o id existe na fila antes de qualquer alteração
     Patient found(0, "", 0, "", PatientPriority::BLUE, 0);
     if (!t.findWaiting(id, found))
@@ -280,21 +288,17 @@ void withdrawalMenu(Triage &t)
         return;
     }
 
-    // Mostra os dados para o operador confirmar
+    // Mostra os dados para o usuário confirmar
     cout << "\nPaciente:" << endl;
     cout << "Id: " << found.getId() << endl;
     cout << "Nome: " << found.getName() << endl;
     cout << "Queixa: " << found.getComplaint() << endl;
     cout << "Prioridade: " << (int)found.getPriority() << endl;
 
-    // Pede confirmação, porque a desistência não tem como ser desfeita pelo menu sem o desfazer
+    // Pede a confirmação
     cout << "\nConfirmar desistencia? (s/n): ";
     string answer;
     getline(cin, answer);
-
-    // Consome o '\n' que o readInt deixou no buffer, se o usuário digitou o id antes
-    if (answer.empty())
-        getline(cin, answer);
 
     if (answer == "s" || answer == "S")
     {
@@ -321,16 +325,17 @@ void listWaitingMenu(const Triage &t)
     vector<Patient> waiting = t.listWaiting();
 
     cout << "Total aguardando: " << waiting.size() << endl;
-    cout << "\nOrdem | Id | Nome | Queixa | Prioridade | Tempo de espera" << endl;
+    cout << "Ordem | Id | Nome | Queixa | Prioridade | Chegada | Tempo de espera" << endl;
 
-    for (size_t i = 0; i < waiting.size(); i++)
+    for (int i = 0; i < (int)waiting.size(); i++)
     {
         const Patient &p = waiting[i];
-        cout << "  " << (i + 1) << "   |   " << p.getId()
-             << "   | " << p.getName()
-             << " | " << p.getComplaint()
-             << " | " << (int)p.getPriority()
-             << " | " << (t.getClock() - p.getArrival()) << " min" << endl;
+        cout << "  " << (i + 1) << "   |  " << p.getId()
+            << " | " << p.getName()
+            << " | " << p.getComplaint()
+            << " | " << (int)p.getPriority()
+            << " | " << p.getArrival() << " min"
+            << " | " << (t.getClock() - p.getArrival()) << " min" << endl;
     }
 }
 
@@ -339,14 +344,12 @@ void undoMenu(Triage &t)
 {
     cout << "\n-------- Desfazer ultima acao --------" << endl;
 
-    if (t.undoLast())
-    {
-        cout << "\n-------- Ultima acao desfeita com sucesso --------" << endl;
-    }
-    else
-    {
+    string description = t.undoLast();
+
+    if (description.empty())
         cout << "\n-------- Nenhuma acao disponivel para desfazer --------" << endl;
-    }
+    else
+        cout << "\n-------- " << description << " --------" << endl;
 }
 
 // 8 - Avança o relógio simulado em N minutos e promove quem excedeu o tempo limite
@@ -367,14 +370,14 @@ void advanceClockMenu(Triage &t)
 
     if (promoted.empty())
     {
-        cout << "Nenhum paciente excedeu o tempo da sua classe." << endl;
+        cout << "Nenhum paciente excedeu o tempo da sua prioridade." << endl;
         return;
     }
 
     for (const Patient &p : promoted)
     {
         cout << "\n*** ALERTA: id " << p.getId() << " - " << p.getName()
-             << " excedeu o tempo da classe anterior e agora esta na prioridade "
+             << " - excedeu o tempo da prioridade anterior e agora esta na prioridade "
              << (int)p.getPriority() << " ***" << endl;
     }
 }

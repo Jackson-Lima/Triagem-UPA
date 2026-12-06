@@ -41,16 +41,17 @@ int Patient::getArrival() const
     return arrival;
 }
 
+// Minuto da simulação em que o paciente entrou na prioridade atual
 int Patient::getPriorityStart() const
 {
     return priorityStart;
 }
 
-// Muda a classe e zera o relógio da classe. A chegada não muda: ela continua valendo para o tempo total.
-void Patient::setPriority(PatientPriority newPriority, int classStart)
+// Muda a prioridade e zera o relógio da prioridade, mas a chegada não muda
+void Patient::setPriority(PatientPriority newPriority, int priorityStart)
 {
     priority = newPriority;
-    priorityStart = classStart;
+    priorityStart = priorityStart;  // Minuto em que o paciente entrou na nova prioridade
 }
 
 // Regra de precedência: prioridade, depois chegada, depois id

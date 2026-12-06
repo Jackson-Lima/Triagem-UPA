@@ -7,7 +7,7 @@
 struct Attendance
 {
     Patient patient;     // O paciente atendido
-    int waitMinutes;     // Tempo de espera: relógio na chamada − chegada
+    int waitMinutes;     // Tempo de espera: relógio na chamada − chegada 
 };
 
 #endif

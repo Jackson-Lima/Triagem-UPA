@@ -6,17 +6,16 @@
 
 using namespace std;
 
-// Representa um paciente na fila de triagem
 class Patient
 {
     private:
-        int id;                    // senha de atendimento, gerado pelo sistema
-        string name;               // nome do paciente
-        int age;                   // idade em anos
-        string complaint;          // queixa principal
-        PatientPriority priority;  // classe de risco (RED a BLUE)
-        int arrival;               // minuto simulado de chegada
-        int priorityStart;         // minuto em que entrou na classe atual (zerado a cada promoção)
+        int id;                    
+        string name;               
+        int age;                   
+        string complaint;          // Queixa principal
+        PatientPriority priority;  
+        int arrival;               // Minuto simulado de chegada
+        int priorityStart;         // Minuto em que entrou na prioridade atual (zerado a cada promoção)
 
     public:
         Patient(int id, const string &name, int age, const string &complaint, PatientPriority priority, int arrival);
@@ -29,10 +28,10 @@ class Patient
         int getArrival() const;
         int getPriorityStart() const;
 
-        // Muda a classe e reinicia o relógio da classe, usando o minuto atual da simulação
-        void setPriority(PatientPriority newPriority, int classStart);
+        // Muda a prioridade e reinicia o relógio da prioridade, usando o minuto atual da simulação
+        void setPriority(PatientPriority newPriority, int priorityStart);
 
-        // Regra de precedência: prioridade, chegada, id
+        // Precedência
         bool precedes(const Patient &other) const;
 
 };
