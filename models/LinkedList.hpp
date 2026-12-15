@@ -17,7 +17,7 @@ struct Node     // Nó da lista duplamente encadeada: guarda um valor e os ponte
     Node(const T &value) : data(value), previous(nullptr), next(nullptr) {}
 };
 
-// Lista duplamente encadeada genérica. Usada para as desistências e como base da Queue e da Stack
+// Lista duplamente encadeada genérica usada para as desistências e como base da Queue e da Stack
 template <typename T>
 class LinkedList
 {
@@ -38,9 +38,9 @@ class LinkedList
         void insertEnd(const T &value);
 
         T removeBegin();                                  
-        bool removeFromListById(int id);   // Remove o primeiro elemento com esse id
+        bool removeFromListById(int id);        // Remove o primeiro elemento com esse id
 
-        vector<T> toVector() const;   // Cópia dos valores do início ao fim sem alterar a lista
+        vector<T> toVector() const;             // Cópia dos valores do início ao fim sem alterar a lista
 };
 
 // Construtor
@@ -116,14 +116,14 @@ T LinkedList<T>::removeBegin()
     delete old;                   // Libera a memória do nó removido
     size--;
 
-    return value;                 // Retorna o valor copiado
+    return value;                 // Retorna o valor copiado (que foi removido)
 }
 
 // Destrutor
 template <typename T>
 LinkedList<T>::~LinkedList()
 {
-    Node<T> *current = head;      // Começa pelo head
+    Node<T> *current = head;            // Começa pelo head
 
     while (current != nullptr){
         Node<T> *next = current->next;  // Guarda o próximo antes de deletar o atual
@@ -201,8 +201,8 @@ bool LinkedList<T>::removeFromListById(int id)
 template <typename T>
 vector<T> LinkedList<T>::toVector() const
 {
-    vector<T> result;                  // Vetor que vai receber as cópias
-    Node<T> *current = head;           // Começa pelo primeiro nó
+    vector<T> result;                      // Vetor que vai receber as cópias
+    Node<T> *current = head;               // Começa pelo primeiro nó
 
     while (current != nullptr)
     {

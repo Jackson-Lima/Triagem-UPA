@@ -51,7 +51,7 @@ int Patient::getPriorityStart() const
 void Patient::setPriority(PatientPriority newPriority, int priorityStart)
 {
     priority = newPriority;
-    priorityStart = priorityStart;  // Minuto em que o paciente entrou na nova prioridade
+    this->priorityStart = priorityStart;  // Minuto em que o paciente entrou na nova prioridade
 }
 
 // Regra de precedência: prioridade, depois chegada, depois id

@@ -11,12 +11,18 @@ class Queue
         LinkedList<T> elements;         // A fila é implementada sobre a lista
 
     public:
+        bool isEmpty() const;
         void enqueue(const T &value);   // Entra no fim da fila
         T dequeue();                    // Sai do início da fila
-        bool isEmpty() const;
 
         vector<T> toVector() const;     // Cópia dos atendidos, na ordem em que foram chamados, sem remover nada
 };
+
+template <typename T>
+bool Queue<T>::isEmpty() const
+{
+    return elements.isEmpty();
+}
 
 template <typename T>
 void Queue<T>::enqueue(const T &value)
@@ -28,12 +34,6 @@ template <typename T>
 T Queue<T>::dequeue()
 {
     return elements.removeBegin();
-}
-
-template <typename T>
-bool Queue<T>::isEmpty() const
-{
-    return elements.isEmpty();
 }
 
 template <typename T>

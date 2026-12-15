@@ -11,10 +11,16 @@ class Stack
         LinkedList<T> elements;      // A pilha é implementada sobre a lista
 
     public:
+        bool isEmpty() const;
         void push(const T &value);   // Entra no topo da pilha
         T pop();                     // Sai do topo da pilha
-        bool isEmpty() const;
 };
+
+template <typename T>
+bool Stack<T>::isEmpty() const
+{
+    return elements.isEmpty();
+}
 
 template <typename T>
 void Stack<T>::push(const T &value)
@@ -26,12 +32,6 @@ template <typename T>
 T Stack<T>::pop()
 {
     return elements.removeBegin();
-}
-
-template <typename T>
-bool Stack<T>::isEmpty() const
-{
-    return elements.isEmpty();
 }
 
 #endif

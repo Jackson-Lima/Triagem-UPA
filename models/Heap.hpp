@@ -10,7 +10,7 @@ using namespace std;
 class Heap
 {
     private:
-        vector<Patient> data;  // Árvore binária guardada em vetor
+        vector<Patient> data;  // Árvore binária
         vector<int> position;  // position[id] = índice do paciente id em data, ou -1 se não estiver no heap
 
         // Índices de pai e filhos na numeração do vetor, começando em 0

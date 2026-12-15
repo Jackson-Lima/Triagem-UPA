@@ -39,8 +39,8 @@ void Heap::swapAt(int i, int j)
     data[j] = temp;
 
     // Atualiza as posições dos dois ids que trocaram de lugar
-    position[data[i].getId()] = i;  // O paciente de id "X" agora está na posição i
-    position[data[j].getId()] = j;  // O paciente de id "Y" agora está na posição j
+    position[data[i].getId()] = i;
+    position[data[j].getId()] = j;
 }
 
 // Sobe o elemento da posição i enquanto ele precede o pai (O menor para o topo)
@@ -56,7 +56,7 @@ void Heap::heapfyUp(int i)
         } 
         else {
             swapAt(i, p);
-            i = p;  // i passa a ser a posição do paciente que subiu, para o laço continuar comparando ele com o próximo pai
+            i = p;  // i passa a ser a posição do paciente inicial (que subiu), para o laço continuar comparando ele com o próximo pai
         }
     }
 }
@@ -164,15 +164,14 @@ bool Heap::removeById(int id, Patient &removed)
     }
 
     int index = position[id];          // Onde o paciente está agora
-    removed = data[index];             // Copia o paciente antes de ele ser movido/removido
+    removed = data[index];             // Copia o paciente antes de ele ser removido
 
     swapAt(index, getSize() - 1);      // Leva o paciente para o fim
     data.pop_back();                   // Remove o paciente do vetor
     position[id] = -1;                 // Paciente saiu do heap
 
     // Reorganiza o paciente que era o último e ficou no lugar do removido
-    // Se o paciente removido era o último, não há ninguém para reorganizar
-    if (index < getSize()){
+    if (index < getSize()){   // Se o paciente removido era o último, não há ninguém para reorganizar
         heapfyUp(index);      // Se o paciente que veio do fim é mais urgente que o pai, sobe
         heapfyDown(index);    // Verifica quem ficou em index (o próprio paciente, se não subiu, ou o pai antigo, se subiu) 
     }
@@ -183,7 +182,7 @@ bool Heap::removeById(int id, Patient &removed)
 // Retorna a fila de espera na ordem de atendimento e sem alterar o heap original
 vector<Patient> Heap::listOrdered() const
 {
-    Heap copy = *this;   // Cópia completa (data e position), para poder remover sem afetar o original
+    Heap copy = *this;   // Cópia completa da heap (data e position), para poder remover sem afetar o original
     
     vector<Patient> ordered;
 

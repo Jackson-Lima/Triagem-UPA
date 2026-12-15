@@ -152,7 +152,7 @@ vector<Patient> Triage::advanceClock(int minutes)
     for (const Patient &original : waiting)
     {
         PatientPriority priority = original.getPriority();  // Prioridade atual
-        int priorityStart = original.getPriorityStart();   // Minuto que o paciente entrou na prioridade atual
+        int priorityStart = original.getPriorityStart();    // Minuto que o paciente entrou na prioridade atual
         bool changed = false;
 
         // Enquanto a espera na prioridade atual passar do limite, sobe um nível (repete)
@@ -204,9 +204,9 @@ void Triage::showReport() const
     int sum[5] = {0, 0, 0, 0, 0};     // Soma das esperas por prioridade (índice = prioridade - 1)
     int count[5] = {0, 0, 0, 0, 0};   // Quantos atendidos de cada prioridade
     int longestWait = -1;             // Maior espera registrada (em minutos)
-    int longestId = -1;               // Paciente que esperou mais
+    int longestWaitId = -1;           // Paciente que esperou mais
     int outOfTime = 0;                // Atendidos que passaram do limite
-    string longestName = "";          // Nome do paciente que esperou mais
+    string longestWaitName = "";      // Nome do paciente que esperou mais
 
     for (int i = 0; i < attendedCount; i++)
     {
@@ -218,8 +218,8 @@ void Triage::showReport() const
 
         if (a.waitMinutes > longestWait){
             longestWait = a.waitMinutes;
-            longestId = a.patient.getId();
-            longestName = a.patient.getName();
+            longestWaitId = a.patient.getId();
+            longestWaitName = a.patient.getName();
         }
 
         if (a.waitMinutes > maxWaitMinutes(a.patient.getPriority())){
@@ -244,7 +244,7 @@ void Triage::showReport() const
     else{
         // Mostra o tempo de espera e o id do paciente que esperou mais
         cout << "\nMaior espera: " << longestWait << " min" << endl;
-        cout << "Paciente que mais esperou: id " << longestId << " - " << longestName << endl;
+        cout << "Paciente que mais esperou: id " << longestWaitId << " - " << longestWaitName << endl;
     }
 
     // Quantidade de atendidos além do limite da sua prioridade
